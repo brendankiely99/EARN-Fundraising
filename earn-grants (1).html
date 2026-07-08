@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EARN · Fundraising</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ── TOKENS ─────────────────────────────────────────────── */
+  :root {
+    --soil:      #2C1F0E;   /* near-black warm brown */
+    --bark:      #4A3220;   /* dark brown */
+    --canopy:    #3A5C2F;   /* deep forest green */
+    --leaf:      #5A8047;   /* mid green */
+    --sage:      #8BAD73;   /* light sage */
+    --harvest:   #C4862A;   /* amber/ochre accent */
+    --sun:       #E8B84B;   /* warm yellow highlight */
+    --cream:     #F5F0E8;   /* warm off-white */
+    --parchment: #EDE5D4;   /* slightly darker cream */
+    --mist:      #D6CDBA;   /* divider/muted */
+    --ink:       #1C1209;   /* body text */
+    --mid:       #5C4D38;   /* secondary text */
+  }
+
+  /* ── RESET ──────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ─────────────────────────────────────────────── */
+  header {
+    background: var(--soil);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-bottom: 3px solid var(--harvest);
+  }
+  .header-brand { display: flex; align-items: center; gap: 14px; }
+  .header-logo {
+    width: 42px; height: 42px;
+    background: var(--canopy);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .header-title { color: var(--cream); }
+  .header-title h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  .header-title span {
+    font-size: 0.72rem;
+    color: var(--sage);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .header-meta {
+    font-size: 0.72rem;
+    color: var(--mist);
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── NAV TABS ───────────────────────────────────────────── */
+  nav {
+    background: var(--bark);
+    display: flex;
+    gap: 0;
+    padding: 0 40px;
+    border-bottom: 1px solid var(--soil);
+  }
+  .tab-btn {
+    padding: 13px 24px;
+    color: var(--mist);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color 0.2s, border-bottom 0.2s;
+    border-bottom: 3px solid transparent;
+  }
+  .tab-btn:hover { color: var(--cream); }
+  .tab-btn.active { color: var(--sun); border-bottom: 3px solid var(--harvest); }
+
+  /* ── PANELS ─────────────────────────────────────────────── */
+  .panel { display: none; padding: 36px 40px; }
+  .panel.active { display: block; }
+
+  /* ── DASHBOARD ──────────────────────────────────────────── */
+  .section-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mid);
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+
+  /* Progress ring + goal */
+  .goal-block {
+    background: var(--soil);
+    border-radius: 12px;
+    padding: 32px 36px;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .ring-wrap { position: relative; width: 140px; height: 140px; flex-shrink: 0; }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--bark); stroke-width: 10; }
+  .ring-fill { fill: none; stroke: var(--harvest); stroke-width: 10; stroke-linecap: round;
+    stroke-dasharray: 377; stroke-dashoffset: 377;
+    transition: stroke-dashoffset 1.2s ease; }
+  .ring-label {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: var(--cream);
+  }
+  .ring-pct { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; line-height: 1; }
+  .ring-sub { font-size: 0.65rem; color: var(--sage); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+
+  .goal-stats { flex: 1; min-width: 200px; }
+  .goal-stats h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    color: var(--cream);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .goal-stats p { font-size: 0.82rem; color: var(--sage); margin-bottom: 20px; }
+  .mini-stats { display: flex; gap: 28px; flex-wrap: wrap; }
+  .mini-stat label { display: block; font-size: 0.65rem; color: var(--mist); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 3px; }
+  .mini-stat strong { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; color: var(--sun); }
+
+  /* Gap bar */
+  .gap-bar-wrap { margin-bottom: 28px; }
+  .gap-bar-track {
+    height: 10px;
+    background: var(--parchment);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .gap-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--canopy), var(--leaf));
+    border-radius: 99px;
+    transition: width 1s ease;
+  }
+  .gap-bar-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--mid); margin-top: 5px; font-family: 'JetBrains Mono', monospace; }
+
+  /* Pipeline summary */
+  .pipeline-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .pip-card {
+    background: var(--parchment);
+    border-radius: 10px;
+    padding: 18px 16px;
+    border-left: 4px solid var(--mist);
+  }
+  .pip-card.status-won                        { border-color: #2E7D32; }
+  .pip-card.status-submitted                  { border-color: var(--leaf); }
+  .pip-card.status-proposal-ready             { border-color: var(--harvest); }
+  .pip-card.status-proposal-in-development    { border-color: #C4862A; opacity: 0.85; }
+  .pip-card.status-opportunity-identified     { border-color: #6B8DB5; }
+  .pip-card.status-unsuccessful               { border-color: #B53A2E; opacity: 0.6; }
+  .pip-card.status-pass                       { border-color: var(--mist); opacity: 0.5; }
+  .pip-card .pip-count { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--soil); line-height: 1; }
+  .pip-card .pip-label { font-size: 0.72rem; color: var(--mid); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+  .pip-card .pip-val { font-size: 0.78rem; color: var(--mid); font-family: 'JetBrains Mono', monospace; margin-top: 6px; }
+
+  /* Forecast table */
+  .forecast-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .forecast-table thead tr { background: var(--bark); color: var(--cream); }
+  .forecast-table th { padding: 10px 14px; text-align: left; font-weight: 500; letter-spacing: 0.04em; font-size: 0.72rem; text-transform: uppercase; }
+  .forecast-table tbody tr { border-bottom: 1px solid var(--mist); transition: background 0.15s; }
+  .forecast-table tbody tr:hover { background: var(--parchment); }
+  .forecast-table td { padding: 10px 14px; color: var(--ink); }
+  .forecast-table .prob-bar { display: flex; align-items: center; gap: 8px; }
+  .prob-bg { flex: 1; height: 6px; background: var(--mist); border-radius: 99px; }
+  .prob-fill { height: 100%; border-radius: 99px; background: var(--leaf); }
+  .forecast-table tfoot td { font-weight: 600; color: var(--soil); background: var(--parchment); padding: 10px 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; }
+
+  /* ── TRACKER ────────────────────────────────────────────── */
+  .filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    align-items: center;
+  }
+  .filters select, .filters input {
+    padding: 8px 12px;
+    border: 1px solid var(--mist);
+    border-radius: 6px;
+    background: white;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .filters input { min-width: 220px; }
+  .filter-count { font-size: 0.78rem; color: var(--mid); margin-left: auto; font-family: 'JetBrains Mono', monospace; }
+
+  /* Grant cards */
+  #grant-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .grant-card {
+    background: white;
+    border-radius: 10px;
+    border: 1px solid var(--mist);
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: start;
+    transition: box-shadow 0.15s;
+  }
+  .grant-card:hover { box-shadow: 0 2px 12px rgba(44,31,14,0.08); }
+  .grant-card.card-pass { opacity: 0.5; }
+  .grant-card.card-won { border: 1.5px solid #2E7D32; background: #F1F8F1; }
+
+  .grant-main {}
+  .grant-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--soil);
+    margin-bottom: 3px;
+  }
+  .grant-meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .tag-focus   { background: #E8F0E0; color: var(--canopy); }
+  .tag-region  { background: #EDE5D4; color: var(--bark); }
+  .tag-access-open    { background: #D4EDDA; color: #1A6B30; }
+  .tag-access-invite  { background: #F8D7DA; color: #842029; }
+  .tag-access-loi     { background: #FFF3CD; color: #856404; }
+  .tag-access-rolling { background: #D1ECF1; color: #0C5460; }
+  .grant-notes { font-size: 0.78rem; color: var(--mid); line-height: 1.5; }
+  .grant-deadline { font-size: 0.72rem; color: var(--mid); font-family: 'JetBrains Mono', monospace; margin-top: 4px; }
+  .grant-deadline.urgent { color: #B53A2E; font-weight: 600; }
+  .grant-deadline.soon   { color: #A06B10; font-weight: 500; }
+
+  .grant-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; min-width: 130px; }
+  .grant-amount { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: var(--mid); }
+  .status-select {
+    padding: 5px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--mist);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75rem;
+    background: white;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .status-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .badge-won                      { background: #C8E6C9; color: #1B5E20; }
+  .badge-submitted                { background: #D4EDDA; color: #1A6B30; }
+  .badge-proposal-ready           { background: #FFF0CC; color: #8A6200; }
+  .badge-proposal-in-development  { background: #FDE8C8; color: #7A4400; }
+  .badge-opportunity-identified   { background: #D6E4F7; color: #2558A0; }
+  .badge-unsuccessful             { background: #F8D7DA; color: #842029; }
+  .badge-pass                     { background: #F0ECEC; color: #7A6060; }
+
+  .grant-link { font-size: 0.72rem; color: var(--harvest); text-decoration: none; font-weight: 500; }
+  .grant-link:hover { text-decoration: underline; }
+
+  /* ── EMPTY STATE ────────────────────────────────────────── */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--mid); }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* ── UTILS ──────────────────────────────────────────────── */
+  .divider { border: none; border-top: 1px solid var(--mist); margin: 28px 0; }
+  .section-block { margin-bottom: 32px; }
+
+  @media (max-width: 600px) {
+    header, nav, .panel { padding-left: 16px; padding-right: 16px; }
+    .goal-block { flex-direction: column; gap: 20px; }
+    .grant-card { grid-template-columns: 1fr; }
+    .grant-right { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-brand">
+    <div class="header-logo">🌿</div>
+    <div class="header-title">
+      <span>Earth Allies Restoration Network</span>
+      <h1>Fundraising</h1>
+    </div>
+  </div>
+  <div class="header-meta">
+    Last updated: July 2026<br/>
+    Status saved in browser
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+  <button class="tab-btn" onclick="switchTab('tracker')">📋 Grant Tracker</button>
+</nav>
+
+<!-- ══════════════ DASHBOARD ══════════════ -->
+<div id="dashboard" class="panel active">
+
+  <div class="section-block">
+    <div class="section-label">Fundraising Progress — FY2026</div>
+    <div class="goal-block">
+      <div class="ring-wrap">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle class="ring-bg" cx="70" cy="70" r="60"/>
+          <circle class="ring-fill" id="ring-fill" cx="70" cy="70" r="60"/>
+        </svg>
+        <div class="ring-label">
+          <span class="ring-pct" id="ring-pct">0%</span>
+          <span class="ring-sub">of goal</span>
+        </div>
+      </div>
+      <div class="goal-stats">
+        <h2 id="raised-display">$413,000 raised</h2>
+        <p>of $520,000 annual budget goal</p>
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <label>Remaining</label>
+            <strong id="remaining-display">$107,000</strong>
+          </div>
+          <div class="mini-stat">
+            <label>Budget goal</label>
+            <strong>$520,000</strong>
+          </div>
+          <div class="mini-stat">
+            <label>Grants won</label>
+            <strong id="confirmed-count">—</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gap-bar-wrap">
+      <div class="section-label" style="margin-bottom:4px;">Gap to close — $107,000</div>
+      <div class="gap-bar-track">
+        <div class="gap-bar-fill" id="gap-bar" style="width:0%"></div>
+      </div>
+      <div class="gap-bar-labels">
+        <span>$0</span>
+        <span id="pipeline-val-label">Pipeline (weighted)</span>
+        <span>$107,000</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <div class="section-block">
+    <div class="section-label">Pipeline by Stage</div>
+    <div class="pipeline-grid" id="pipeline-grid">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <div class="section-block">
+    <div class="section-label">Weighted Forecast — Active Pipeline</div>
+    <div style="overflow-x:auto;">
+      <table class="forecast-table">
+        <thead>
+          <tr>
+            <th>Funder</th>
+            <th>Ask / Range</th>
+            <th>Status</th>
+            <th>Win probability</th>
+            <th>Weighted value</th>
+          </tr>
+        </thead>
+        <tbody id="forecast-body"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4">Total weighted pipeline</td>
+            <td id="forecast-total"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p style="font-size:0.72rem;color:var(--mid);margin-top:10px;">Win probabilities are editable estimates. Weighted value = ask × probability. Update status in the Grant Tracker to refresh this table.</p>
+  </div>
+
+</div>
+
+<!-- ══════════════ TRACKER ══════════════ -->
+<div id="tracker" class="panel">
+  <div class="filters">
+    <input type="text" id="search" placeholder="Search funders…" oninput="renderGrants()"/>
+    <select id="filter-focus" onchange="renderGrants()">
+      <option value="">All focus areas</option>
+      <option>Community development</option>
+      <option>Agriculture / food systems</option>
+      <option>Conservation / community livelihoods</option>
+    </select>
+    <select id="filter-region" onchange="renderGrants()">
+      <option value="">All regions</option>
+      <option>Sub-Saharan Africa</option>
+      <option>Sub-Saharan Africa / Latin America</option>
+    </select>
+    <select id="filter-access" onchange="renderGrants()">
+      <option value="">All access types</option>
+      <option>Open</option>
+      <option>Rolling</option>
+      <option>LOI first</option>
+      <option>Invite only</option>
+    </select>
+    <select id="filter-status" onchange="renderGrants()">
+      <option value="">All statuses</option>
+      <option>Won</option>
+      <option>Submitted</option>
+      <option>Proposal Ready for Submission</option>
+      <option>Proposal in Development</option>
+      <option>Opportunity Identified</option>
+      <option>Unsuccessful</option>
+      <option>Pass</option>
+    </select>
+    <span class="filter-count" id="filter-count"></span>
+  </div>
+
+  <div id="grant-list"></div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   DATA  — verified July 2026
+══════════════════════════════════════════════ */
+const GRANTS = [
+  // ── WON ────────────────────────────────────
+  {
+    id: "social-cap",
+    name: "Social Capital Foundation",
+    focus: "Community development",
+    region: "Sub-Saharan Africa",
+    access: "Open",
+    amount: "Confirmed — amount private",
+    amountNum: 0,
+    deadline: null,
+    notes: "Won. Pooled-funding model focused on environmental conservation and community impact. Track for renewal and relationship stewardship.",
+    url: "https://www.socialcapitalfoundation.org",
+    defaultStatus: "Won"
+  },
+
+  // ── ACTIVE APPLICATIONS ─────────────────────
+  {
+    id: "drk",
+    name: "Draper Richards Kaplan Foundation",
+    focus: "Community development",
+    region: "Sub-Saharan Africa / Latin America",
+    access: "Open",
+    amount: "Up to $300k over 3 years",
+    amountNum: 300000,
+    deadline: "Rolling",
+    notes: "Venture-philanthropy model backing early-stage social enterprises with proven community impact and scale potential. Accepts applications year-round — no fixed deadline. Over 2,200 applications annually, ~20 selected. Confirmed open and active as of March 2026. EARN currently applying.",
+    url: "https://www.drkfoundation.org/apply-for-funding/",
+    defaultStatus: "Submitted"
+  },
+
+  // ── OPEN — HIGH PRIORITY ────────────────────
+  {
+    id: "cfhf",
+    name: "Conservation, Food and Health Foundation",
+    focus: "Agriculture / food systems",
+    region: "Sub-Saharan Africa / Latin America",
+    access: "Open",
+    amount: "$25k–$50k/year (1–2 years)",
+    amountNum: 40000,
+    deadline: "2026-10-15",
+    notes: "Two cycles/year: concept notes Oct 15–Dec 22 and May 1–Jun 15. Full proposal by invite only after concept review. Supports local NGOs in Africa and Latin America — also funds US-based orgs working with local partners in these regions. Explicitly prioritizes locally-led work. Strong fit with EARN's food security + community capacity model. Next window opens Oct 15, 2026. Verified per foundation website.",
+    url: "https://cfhfoundation.grantsmanagement08.com",
+    defaultStatus: "Opportunity Identified"
+  },
+  {
+    id: "darwin-main",
+    name: "Darwin Initiative — Main Grants (Round 32)",
+    focus: "Conservation / community livelihoods",
+    region: "Sub-Saharan Africa / Latin America",
+    access: "Open",
+    amount: "£200k–£1M (2–5 years)",
+    amountNum: 400000,
+    deadline: "2026-07-20",
+    notes: "UK Government (DEFRA). Stage 1 concept note deadline: July 20, 2026. Stage 2 full application (by invite): Nov 30, 2026. Awards Feb 2027, projects start Apr 2027. Funds biodiversity conservation + poverty reduction with community livelihoods emphasis. ~400 applications per round, ~20 funded. Tanzania is an active program country. Capability & Capacity stream also open (Aug 31, 2026 deadline; £75k–£250k). Verified directly from darwininitiative.org.uk.",
+    url: "https://www.darwininitiative.org.uk/how-to-apply/main-applications/",
+    defaultStatus: "Opportunity Identified"
+  },
+  {
+    id: "darwin-cc",
+    name: "Darwin Initiative — Capability & Capacity Grants (Round 32)",
+    focus: "Conservation / community livelihoods",
+    region: "Sub-Saharan Africa / Latin America",
+    access: "Open",
+    amount: "£75k–£250k (1–3 years)",
+    amountNum: 120000,
+    deadline: "2026-08-31",
+    notes: "Single-stage application — no invite required. Deadline Aug 31, 2026. Funds institutional capacity-building for local/national organizations in biodiversity conservation and poverty reduction. More accessible than Darwin Main. Results expected early 2027. Verified from darwininitiative.org.uk.",
+    url: "https://www.darwininitiative.org.uk/how-to-apply/capability-capacity-applications/",
+    defaultStatus: "Opportunity Identified"
+  },
+  {
+    id: "gfcf",
+    name: "Global Fund for Community Foundations (GFCF)",
+    focus: "Community development",
+    region: "Sub-Saharan Africa / Latin America",
+    access: "Open",
+    amount: "$7k–$20k (1 year, renewable)",
+    amountNum: 13000,
+    deadline: "Rolling",
+    notes: "Rolling — no fixed deadline. Concept notes accepted anytime in English, French, Portuguese, or Spanish. Grants $7k–$20k for 1 year; follow-on possible. Funds community philanthropy organizations (community foundations, grassroots grantmakers, women's/environmental funds) building people-led development in Africa, Asia, Latin America. EARN would need to apply as or partner with a community philanthropy org in-country. Verified rolling per GFCF website.",
+    url: "https://globalfundcommunityfoundations.org",
+    defaultStatus: "Opportunity Identified"
+  },
+  {
+    id: "gef-sgp",
+    name: "GEF Small Grants Programme (UNDP)",
+    focus: "Agriculture / food systems",
+    region: "Sub-Saharan Africa / Latin America",
+    access: "Open",
+    amount: "Up to $50k per project",
+    amountNum: 35000,
+    deadline: "Rolling",
+    notes: "Implemented country-by-country through UNDP national coordinators. Funds up to $50k to local NGOs/CBOs for biodiversity, climate, sustainable agriculture, and land degradation. EARN cannot apply directly from the US — must engage through in-country partner orgs (Uganda, Kenya, Tanzania, Rwanda, Malawi all eligible). Active 2026 calls confirmed in Ghana, Mozambique, Togo, and others. Rolling throughout GEF-8 phase through June 2028. Strategy: connect EARN's in-country partners to their national SGP coordinator.",
+    url: "https://www.thegef.org/what-we-do/topics/gef-small-grants-program",
+    defaultStatus: "Opportunity Identified"
+  },
+  {
+    id: "rotary",
+    name: "Rotary Foundation Global Grants",
+    focus: "Community development",
+    region: "Sub-Saharan Africa / Latin America",
+    access: "Open",
+    amount: "$30k–$400k (80% World Fund match on District funds)",
+    amountNum: 75000,
+    deadline: "Rolling",
+    notes: "Rolling applications year-round. Min. project budget $30k; World Fund awards up to $400k. Requires a sponsoring Rotary club in Denver + a host Rotary club in-country (Uganda, Kenya, etc.). Covers community economic development, food security, and environment. Key action item: identify a Denver-area Rotary club willing to co-sponsor EARN's project — this unlocks the World Fund 80% match. Verified from Rotary.org.",
+    url: "https://www.rotary.org/en/our-programs/grants",
+    defaultStatus: "Opportunity Identified"
+  },
+  {
+    id: "echoing-green",
+    name: "Echoing Green Fellowship",
+    focus: "Community development",
+    region: "Sub-Saharan Africa / Latin America",
+    access: "Open",
+    amount: "$90k over 2 years + leadership support",
+    amountNum: 90000,
+    deadline: "2026-10-08",
+    notes: "Annual open fellowship for early-stage social entrepreneurs. 2026 cycle deadline was Oct 8, 2025 — 2027 cycle expected to open Sep 2026 with ~Oct 2026 deadline. $90k over 2 years plus intensive leadership development. Global geography including Africa and Latin America. Best fit if EARN's founders qualify as early-stage social entrepreneurs. Also a strong relationship/network target given Skoll-Echoing Green overlap. Confirmed annual open cycle.",
+    url: "https://echoinggreen.org/fellowship",
+    defaultStatus: "Opportunity Identified"
+  },
+
+  // ── INVITE ONLY — RELATIONSHIP TARGETS ──────
+  {
+    id: "mulago",
+    name: "Mulago Foundation",
+    focus: "Community development",
+    region: "Sub-Saharan Africa / Latin America",
+    access: "Invite only",
+    amount: "$100k–$800k unrestricted (multi-year)",
+    amountNum: 300000,
+    deadline: null,
+    notes: "INVITE ONLY — no public application process. Fellowship is the only route into portfolio (Rainer Arnhold Fellows for poverty; Henry Arnhold Fellows for conservation). Grantees sourced through 20-year referral network; sourcing window typically Aug–Oct. $26–28M/year across ~81 orgs. Focuses on scalable solutions to basic needs of the very poor (agriculture, health, conservation) in Sub-Saharan Africa and Latin America. Strategy: sign up for Mulago Links newsletter, seek warm introduction from current grantee, build visibility at relevant convenings. Verified directly from mulagofoundation.org.",
+    url: "https://www.mulagofoundation.org/how-we-fund",
+    defaultStatus: "Opportunity Identified"
+  },
+  {
+    id: "skoll",
+    name: "Skoll Foundation",
+    focus: "Community development",
+    region: "Sub-Saharan Africa / Latin America",
+    access: "Invite only",
+    amount: "$2M unrestricted (multi-year)",
+    amountNum: 2000000,
+    deadline: null,
+    notes: "INVITE ONLY — no unsolicited applications. Sources all grantees through internal referral networks. ~10 Skoll Awards/year at $2M each. Priorities include smallholder agriculture, community health workers, and deforestation prevention. 2026 awardees: ChildLife Foundation (Pakistan), SmartStart (South Africa), Indus Action (India). Strategy: attend Skoll World Forum (Oxford, April annually), build relationships with current Skoll awardees in East Africa, engage via Echoing Green network. Confirmed invitation-only per multiple 2026 sources.",
+    url: "https://skoll.org",
+    defaultStatus: "Opportunity Identified"
+  },
+  {
+    id: "christensen",
+    name: "Christensen Fund",
+    focus: "Conservation / community livelihoods",
+    region: "Sub-Saharan Africa / Latin America",
+    access: "Invite only",
+    amount: "$50k–$200k (1–2 years); larger grants to established partners",
+    amountNum: 100000,
+    deadline: null,
+    notes: "INVITE ONLY — no unsolicited proposals; all application instructions removed from website after 2021 strategy pivot to Indigenous Peoples' rights. Active in Kenya (African Rift Valley) and Mexico specifically. $12–28M distributed annually; 134 grants averaging ~$99k in 2024. Strategy: attend UNPFII or COP summits where program officers are active; brief introduction via grants@christensenfund.org. Verified as invitation-only per Grantable.co and GrantedAI (updated April–June 2026).",
+    url: "https://www.christensenfund.org",
+    defaultStatus: "Opportunity Identified"
+  }
+];
+
+/* ══════════════════════════════════════════════
+   STATE & STORAGE
+══════════════════════════════════════════════ */
+const STORAGE_KEY = "earn_grant_statuses_v3";
+const PROB_KEY    = "earn_grant_probs_v3";
+
+function loadStatuses() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+}
+function saveStatuses(s) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {}
+}
+function loadProbs() {
+  try { return JSON.parse(localStorage.getItem(PROB_KEY)) || {}; } catch { return {}; }
+}
+function saveProbs(p) {
+  try { localStorage.setItem(PROB_KEY, JSON.stringify(p)); } catch {}
+}
+
+let statuses = loadStatuses();
+let probs    = loadProbs();
+
+function getStatus(g) {
+  return statuses[g.id] || g.defaultStatus;
+}
+function setStatus(id, val) {
+  statuses[id] = val;
+  saveStatuses(statuses);
+  renderGrants();
+  renderDashboard();
+}
+function getProb(id, status) {
+  if (probs[id] !== undefined) return probs[id];
+  const defaults = {
+    "Won": 100,
+    "Submitted": 30,
+    "Proposal Ready for Submission": 20,
+    "Proposal in Development": 12,
+    "Opportunity Identified": 6,
+    "Unsuccessful": 0,
+    "Pass": 0
+  };
+  return defaults[status] || 0;
+}
+function setProb(id, val) {
+  probs[id] = parseInt(val) || 0;
+  saveProbs(probs);
+  renderDashboard();
+}
+
+/* ══════════════════════════════════════════════
+   TABS
+══════════════════════════════════════════════ */
+function switchTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+/* ══════════════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════════════ */
+const TOTAL_GOAL  = 520000;
+const RAISED      = 413000;
+const GAP         = TOTAL_GOAL - RAISED;
+
+function renderDashboard() {
+  // Ring
+  const pct = Math.round((RAISED / TOTAL_GOAL) * 100);
+  const circumference = 2 * Math.PI * 60;
+  const offset = circumference - (pct / 100) * circumference;
+  document.getElementById('ring-pct').textContent = pct + '%';
+  const ringEl = document.getElementById('ring-fill');
+  ringEl.style.strokeDasharray = circumference;
+  setTimeout(() => { ringEl.style.strokeDashoffset = offset; }, 100);
+
+  document.getElementById('raised-display').textContent = '$' + RAISED.toLocaleString() + ' raised';
+  document.getElementById('remaining-display').textContent = '$' + GAP.toLocaleString();
+
+  // Count confirmed
+  const confirmedCount = GRANTS.filter(g => getStatus(g) === 'Won').length;
+  document.getElementById('confirmed-count').textContent = confirmedCount;
+
+  // Pipeline grid
+  const stages = ['Won','Submitted','Proposal Ready for Submission','Proposal in Development','Opportunity Identified','Unsuccessful','Pass'];
+  const stageLabels = {
+    'Won': 'Won',
+    'Submitted': 'Submitted',
+    'Proposal Ready for Submission': 'Ready to Submit',
+    'Proposal in Development': 'In Development',
+    'Opportunity Identified': 'Identified',
+    'Unsuccessful': 'Unsuccessful',
+    'Pass': 'Passed'
+  };
+  const stageCssKey = {
+    'Won': 'won',
+    'Submitted': 'submitted',
+    'Proposal Ready for Submission': 'proposal-ready',
+    'Proposal in Development': 'proposal-in-development',
+    'Opportunity Identified': 'opportunity-identified',
+    'Unsuccessful': 'unsuccessful',
+    'Pass': 'pass'
+  };
+  const grid = document.getElementById('pipeline-grid');
+  grid.innerHTML = '';
+  stages.forEach(stage => {
+    const cards = GRANTS.filter(g => getStatus(g) === stage);
+    const totalVal = cards.reduce((s,g) => s + (g.amountNum||0), 0);
+    const div = document.createElement('div');
+    div.className = 'pip-card status-' + (stageCssKey[stage] || stage.toLowerCase().replace(/ /g,'-'));
+    div.innerHTML = `<div class="pip-count">${cards.length}</div>
+      <div class="pip-label">${stageLabels[stage]}</div>
+      ${totalVal > 0 ? `<div class="pip-val">~$${(totalVal/1000).toFixed(0)}k potential</div>` : ''}`;
+    grid.appendChild(div);
+  });
+
+  // Forecast table
+  const activeStatuses = ['Submitted','Proposal Ready for Submission','Proposal in Development','Opportunity Identified'];
+  const active = GRANTS.filter(g => activeStatuses.includes(getStatus(g)) && g.amountNum > 0);
+  const tbody = document.getElementById('forecast-body');
+  tbody.innerHTML = '';
+  let weightedTotal = 0;
+
+  active.forEach(g => {
+    const status = getStatus(g);
+    const prob = getProb(g.id, status);
+    const weighted = Math.round(g.amountNum * prob / 100);
+    weightedTotal += weighted;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${g.name}</strong></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;">${g.amount}</td>
+      <td><span class="status-badge badge-${status.toLowerCase().replace(' ','-')}">${status}</span></td>
+      <td>
+        <div class="prob-bar">
+          <div class="prob-bg"><div class="prob-fill" style="width:${prob}%"></div></div>
+          <input type="number" min="0" max="100" value="${prob}"
+            style="width:46px;border:1px solid var(--mist);border-radius:4px;padding:2px 4px;font-size:0.72rem;font-family:'JetBrains Mono',monospace;"
+            onchange="setProb('${g.id}', this.value)" />
+          <span style="font-size:0.72rem;color:var(--mid);">%</span>
+        </div>
+      </td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;font-weight:600;">
+        $${weighted.toLocaleString()}
+      </td>`;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('forecast-total').textContent = '$' + weightedTotal.toLocaleString();
+
+  // Gap bar — weighted pipeline vs gap
+  const gapPct = Math.min(100, Math.round((weightedTotal / GAP) * 100));
+  const barEl = document.getElementById('gap-bar');
+  setTimeout(() => { barEl.style.width = gapPct + '%'; }, 150);
+  document.getElementById('pipeline-val-label').textContent =
+    `Weighted pipeline: $${weightedTotal.toLocaleString()} (${gapPct}% of gap)`;
+}
+
+/* ══════════════════════════════════════════════
+   TRACKER
+══════════════════════════════════════════════ */
+function deadlineClass(d) {
+  if (!d || d === 'Rolling') return '';
+  const diff = (new Date(d) - new Date()) / 86400000;
+  if (diff < 30) return 'urgent';
+  if (diff < 90) return 'soon';
+  return '';
+}
+function deadlineDisplay(d) {
+  if (!d) return 'No fixed deadline';
+  if (d === 'Rolling') return 'Rolling — check quarterly';
+  const date = new Date(d);
+  const diff = Math.round((date - new Date()) / 86400000);
+  const label = date.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+  if (diff < 0) return label + ' (past)';
+  if (diff === 0) return label + ' (TODAY)';
+  return label + ` (${diff} days)`;
+}
+function accessTagClass(a) {
+  return { 'Open':'tag-access-open','Rolling':'tag-access-rolling','LOI first':'tag-access-loi','Invite only':'tag-access-invite' }[a] || '';
+}
+
+function renderGrants() {
+  const search = document.getElementById('search').value.toLowerCase();
+  const focus  = document.getElementById('filter-focus').value;
+  const region = document.getElementById('filter-region').value;
+  const access = document.getElementById('filter-access').value;
+  const statusF= document.getElementById('filter-status').value;
+
+  const filtered = GRANTS.filter(g => {
+    const s = getStatus(g);
+    if (search && !g.name.toLowerCase().includes(search) && !g.notes.toLowerCase().includes(search)) return false;
+    if (focus  && g.focus  !== focus)  return false;
+    if (region && g.region !== region) return false;
+    if (access && g.access !== access) return false;
+    if (statusF && s !== statusF) return false;
+    return true;
+  });
+
+  document.getElementById('filter-count').textContent = `${filtered.length} of ${GRANTS.length} funders`;
+
+  const list = document.getElementById('grant-list');
+  list.innerHTML = '';
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty-state"><p>No funders match your filters.</p></div>';
+    return;
+  }
+
+  const order = {
+    'Won': 0,
+    'Submitted': 1,
+    'Proposal Ready for Submission': 2,
+    'Proposal in Development': 3,
+    'Opportunity Identified': 4,
+    'Unsuccessful': 5,
+    'Pass': 6
+  };
+  filtered.sort((a,b) => (order[getStatus(a)]??9) - (order[getStatus(b)]??9));
+
+  filtered.forEach(g => {
+    const status = getStatus(g);
+    const card = document.createElement('div');
+    card.className = 'grant-card' + (status==='Pass'||status==='Unsuccessful'?' card-pass':'') + (status==='Won'?' card-won':'');
+
+    const dlClass = deadlineClass(g.deadline);
+    const dlText  = deadlineDisplay(g.deadline);
+
+    const badgeKey = {
+      'Won': 'won',
+      'Submitted': 'submitted',
+      'Proposal Ready for Submission': 'proposal-ready',
+      'Proposal in Development': 'proposal-in-development',
+      'Opportunity Identified': 'opportunity-identified',
+      'Unsuccessful': 'unsuccessful',
+      'Pass': 'pass'
+    };
+
+    card.innerHTML = `
+      <div class="grant-main">
+        <div class="grant-name">${g.name}</div>
+        <div class="grant-meta">
+          <span class="tag tag-focus">${g.focus}</span>
+          <span class="tag tag-region">${g.region}</span>
+          <span class="tag ${accessTagClass(g.access)}">${g.access}</span>
+        </div>
+        <div class="grant-notes">${g.notes}</div>
+        <div class="grant-deadline ${dlClass}">📅 ${dlText}</div>
+      </div>
+      <div class="grant-right">
+        <div class="grant-amount">${g.amount}</div>
+        <select class="status-select" onchange="setStatus('${g.id}', this.value)">
+          ${['Won','Submitted','Proposal Ready for Submission','Proposal in Development','Opportunity Identified','Unsuccessful','Pass'].map(s =>
+            `<option${s===status?' selected':''}>${s}</option>`).join('')}
+        </select>
+        ${g.url ? `<a class="grant-link" href="${g.url}" target="_blank">Visit funder →</a>` : ''}
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+/* ══════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════ */
+renderDashboard();
+renderGrants();
+</script>
+</body>
+</html>
